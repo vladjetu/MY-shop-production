@@ -7,7 +7,7 @@ import { fetchUnfulfilledOrders } from "@/lib/shopify/orders";
 // pre unfulfilled objednávky, ktoré ešte nemajú zapísaný metafield (napr. vznikli
 // pred nasadením webhooku orders/create).
 export async function POST() {
-  const orders = await fetchUnfulfilledOrders();
+  const { orders } = await fetchUnfulfilledOrders();
   const missing = orders.filter(
     (order) => order.deadlineType === null || order.deliveryDeadline === null
   );

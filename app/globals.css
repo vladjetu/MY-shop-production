@@ -590,6 +590,16 @@ h3 {
   font-size: 0.9rem;
 }
 
+/* Nenápadná poznámka nad zoznamom, keď Shopify vráti viac objednávok než limit. */
+.list-limit-note {
+  margin: 0 0 12px;
+  padding-left: 10px;
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
 /* ---------- Detail objednávky ---------- */
 
 .back-link {

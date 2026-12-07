@@ -125,6 +125,11 @@ dopravca, line itemy (názov produktu, variant/veľkosť/farba, **SKU**, quantit
 skladové metafieldy.
 
 - Objednávky: `status=open, fulfillment_status=unfulfilled` (GraphQL Admin API).
+  - Zoznam načítava **max. 100** objednávok (zoradené od najstaršej) jedným
+    dotazom **bez stránkovania** — zámerné rozhodnutie, bežne ich je pod 100
+    (cena dotazu ~220 bodov, ďaleko pod limitom 1000). Ak Shopify vráti
+    `pageInfo.hasNextPage = true`, nad zoznamom sa zobrazí nenápadná poznámka,
+    že sú zobrazené len najstaršie objednávky a novšie sa nenačítali.
 - **Tagy (zobrazovať v zozname aj detaile):**
   - `SAP processed` (porovnávať bez ohľadu na veľkosť písmen) — objednávka
     prešla do SAP. Ak tag chýba, objednávku vizuálne odlíšiť (sivý riadok +

@@ -3,6 +3,7 @@ import { formatSapAge, formatZlShortList, sapCarrierGroups } from "@/lib/sap/dis
 import { getSapSnapshot } from "@/lib/sap/snapshot";
 import {
   ShopifyOrder,
+  UNFULFILLED_ORDERS_LIMIT,
   fetchUnfulfilledOrders,
   getShopifyCarrierBadge,
   getTotalQuantity,
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   let orders: ShopifyOrder[] = [];
+  let hasMoreOrders = false;
   let loadError: string | null = null;
 
   // SAP snapshot (Upstash) sa číta paralelne so Shopify. Nikdy nehádže — bez
@@ -22,7 +24,7 @@ export default async function HomePage() {
   const sapSnapshotPromise = getSapSnapshot();
 
   try {
-    orders = await fetchUnfulfilledOrders();
+    ({ orders, hasNextPage: hasMoreOrders } = await fetchUnfulfilledOrders());
   } catch (error) {
     console.error("Nepodarilo sa načítať objednávky zo Shopify:", error);
     loadError =
@@ -111,6 +113,15 @@ export default async function HomePage() {
       </div>
 
       {loadError && <div className="error-banner">{loadError}</div>}
+
+      {/* Zoznam sa načítava bez stránkovania (SPEC.md §3.1) — zoradený od
+          najstaršej, takže pri prekročení limitu chýbajú tie najnovšie. */}
+      {!loadError && hasMoreOrders && (
+        <p className="list-limit-note">
+          Zobrazených je {UNFULFILLED_ORDERS_LIMIT} najstarších objednávok, v Shopify
+          ich je viac — novšie sa nenačítali.
+        </p>
+      )}
 
       {!loadError && orders.length === 0 && (
         <p className="empty-state">Žiadne nevybavené objednávky.</p>

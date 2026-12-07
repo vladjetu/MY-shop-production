@@ -350,7 +350,14 @@ async function attachStockData(orders: ShopifyOrder[]): Promise<void> {
   }
 }
 
-export async function fetchUnfulfilledOrders(): Promise<ShopifyOrder[]> {
+// Zámerne bez stránkovania (SPEC.md §3.1): bežne je unfulfilled objednávok pod
+// 100. Ak ich je viac, hasNextPage = true a zoznam zobrazí upozornenie.
+export const UNFULFILLED_ORDERS_LIMIT = 100;
+
+export async function fetchUnfulfilledOrders(): Promise<{
+  orders: ShopifyOrder[];
+  hasNextPage: boolean;
+}> {
   const query = `
     query UnfulfilledOrders($first: Int!) {
       orders(
@@ -364,20 +371,25 @@ export async function fetchUnfulfilledOrders(): Promise<ShopifyOrder[]> {
             ${ORDER_FIELDS}
           }
         }
+        pageInfo {
+          hasNextPage
+        }
       }
     }
   `;
 
-  const data = await adminGraphql<{ orders: { edges: { node: OrderNode }[] } }>(
-    query,
-    {
-      first: 50,
-    },
-  );
+  const data = await adminGraphql<{
+    orders: {
+      edges: { node: OrderNode }[];
+      pageInfo: { hasNextPage: boolean };
+    };
+  }>(query, {
+    first: UNFULFILLED_ORDERS_LIMIT,
+  });
 
   const orders = data.orders.edges.map((edge) => mapOrder(edge.node));
   await attachStockData(orders);
-  return orders;
+  return { orders, hasNextPage: data.orders.pageInfo.hasNextPage };
 }
 
 export async function fetchOrderByNumber(
