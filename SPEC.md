@@ -265,7 +265,12 @@ zdrojom pravdy pre textil, stav zákazky a dopravcu. Jedna Shopify objednávka
 
 ### 4.1 Zoznam objednávok (homepage)
 
-Mobile-first zoznam/karty, na desktope tabuľka. Pre každú objednávku:
+Mobile-first zoznam/karty, na desktope tabuľka. Načítava max. 100
+objednávok (od najstaršej, bez stránkovania, §3.1). Ak je ich v Shopify viac,
+nad zoznamom sa zobrazí nenápadná sivá poznámka s tyrkysovou linkou vľavo:
+„Zobrazených je 100 najstarších objednávok, v Shopify ich je viac — novšie sa
+nenačítali." Zoznam nenačítava stav skladu (zobrazuje sa len v detaile, §3.1).
+Pre každú objednávku:
 
 - Číslo objednávky (#1772), dátum vytvorenia
 - Zákazník (meno)
@@ -735,3 +740,10 @@ metafield — appka ho pri zobrazení už nikdy neprepočítava (`custom.deadlin
   v `/api/sap-sync` (každá ZL validovaná samostatne, vynechané v `skipped`,
   povolené prázdne SAP polia) a agent avd-ps-1.3 (`try/catch` okolo syncu, vypnutý QuickEdit, `generatedAt` pred čítaním zo SAP,
   log vynechaných ZL) — docs/SAP-INTEGRATION.md §8, §12.
+  **Opravy:** zoznam zobrazoval len prvých 50 unfulfilled objednávok
+  (pri 56 chýbalo 6 najnovších) — limit zvýšený na 100 bez stránkovania,
+  pri prekročení upozornenie nad zoznamom (cena dotazu ~220 z 1000 bodov;
+  §3.1, §4.1). Hromadné načítanie skladu pre celý zoznam sa orezávalo
+  limitom 250 variantov (Zakeke klony zdieľajú SKU, chýbal sklad pre 55
+  zo 130 SKU) — zoznam sklad už nenačítava a backfill deadlinov ho
+  zisťuje po jednej objednávke, rovnako ako webhook (§3.1).
