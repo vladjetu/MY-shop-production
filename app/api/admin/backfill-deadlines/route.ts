@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { classifyOrderDeadlineType, computeDeliveryDeadline, writeOrderDeadlineMetafields } from "@/lib/shopify/deadline";
-import { fetchUnfulfilledOrders } from "@/lib/shopify/orders";
+import { attachStockData, fetchUnfulfilledOrders } from "@/lib/shopify/orders";
 
 // Jednorazová/opakovateľná admin akcia — chránená našou bežnou session cookie
 // (middleware.ts ju nemá vo výnimkách), nie HMAC ako webhook. Dopočíta deadline
@@ -22,6 +22,9 @@ export async function POST() {
 
   for (const order of missing) {
     try {
+      // Zoznam vracia line itemy bez skladu — dotiahneme ho po jednej objednávke
+      // (rovnako ako webhook), aby sa dotaz na varianty nikdy neorezal limitom 250.
+      await attachStockData([order]);
       const deadlineType = classifyOrderDeadlineType(
         order.lineItems.map((item) => ({
           sku: item.sku,

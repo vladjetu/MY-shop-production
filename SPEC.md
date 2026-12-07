@@ -153,6 +153,11 @@ skladové metafieldy.
   metafieldy (`custom.stock_merchyou`, `custom.stock_suppliers`) sa preto
   musia čítať z **originálneho produktu** (Product type iný než
   `zakeke-design`), dohľadaného podľa SKU — nie priamo z variantu line itemu.
+- **Sklad sa načítava len po jednotlivých objednávkach** (detail, webhook,
+  backfill — každý pre jednu objednávku), nikdy pre celý zoznam naraz. Dotaz
+  na varianty podľa SKU vracia max. 250 výsledkov a kvôli Zakeke klonom má
+  jedno SKU viac variantov — pre celý zoznam (napr. 130 SKU) by sa výsledky
+  potichu orezali. Zoznam sklad nezobrazuje, preto ho ani nenačítava.
 
 ### 3.2 Zakeke API — „dizajny a tlačové dáta"
 

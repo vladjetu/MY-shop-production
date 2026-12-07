@@ -332,7 +332,10 @@ export async function fetchOriginalProductIdBySku(
   );
 }
 
-async function attachStockData(orders: ShopifyOrder[]): Promise<void> {
+// Volať pre malý počet objednávok (typicky jednu): fetchStockBySku robí jeden
+// dotaz productVariants(first: 250) a Zakeke klony zdieľajú SKU s originálom,
+// takže pri desiatkach objednávok naraz by sa varianty potichu orezali.
+export async function attachStockData(orders: ShopifyOrder[]): Promise<void> {
   const allSkus = orders.flatMap((order) =>
     order.lineItems.map((item) => item.sku),
   );
@@ -352,6 +355,8 @@ async function attachStockData(orders: ShopifyOrder[]): Promise<void> {
 
 // Zámerne bez stránkovania (SPEC.md §3.1): bežne je unfulfilled objednávok pod
 // 100. Ak ich je viac, hasNextPage = true a zoznam zobrazí upozornenie.
+// Line itemy sú BEZ skladových údajov (stockMerchyou/stockSuppliers = null) —
+// zoznam ich nezobrazuje; kto ich potrebuje, zavolá attachStockData sám.
 export const UNFULFILLED_ORDERS_LIMIT = 100;
 
 export async function fetchUnfulfilledOrders(): Promise<{
@@ -388,7 +393,6 @@ export async function fetchUnfulfilledOrders(): Promise<{
   });
 
   const orders = data.orders.edges.map((edge) => mapOrder(edge.node));
-  await attachStockData(orders);
   return { orders, hasNextPage: data.orders.pageInfo.hasNextPage };
 }
 
